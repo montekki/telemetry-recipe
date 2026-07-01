@@ -1,0 +1,57 @@
+services:
+  quickwit:
+    image: quickwit/quickwit:edge-slim-bookworm
+    command: run
+    restart: always
+    environment:
+      QW_ENABLE_OTLP_ENDPOINT: true
+      QW_ENABLE_JAEGER_ENDPOINT: true
+    ports:
+      - '7280:7280'
+      - '7281:7281'
+    volumes:
+      - ./qwdata:/quickwit/qwdata
+
+  grafana:
+    image: grafana/grafana:11.6.16
+    restart: always
+    user: root
+    depends_on:
+      - quickwit
+      - prometheus
+      - jaeger-query
+    environment:
+      GF_INSTALL_PLUGINS: quickwit-quickwit-datasource
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./grafana-storage:/var/lib/grafana
+      - ./grafana-config/grafana.ini:/etc/grafana/grafana.ini:ro
+      - ./grafana-provisioning:/etc/grafana/provisioning
+      - ./grafana-dashboards:/var/lib/grafana/dashboards
+
+  prometheus:
+    image: prom/prometheus:v3.5.4
+    restart: always
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    ports:
+      - '9090:9090'
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus-data:/prometheus
+
+  jaeger-query:
+    image: jaegertracing/jaeger-query:1.76.0
+    restart: always
+    depends_on:
+      - quickwit
+    environment:
+      SPAN_STORAGE_TYPE: grpc
+      GRPC_STORAGE_SERVER: quickwit:7281
+      GRPC_STORAGE_TLS: "false"
+    expose:
+      - "16686"

@@ -1,0 +1,19 @@
+apiVersion: 1
+
+datasources:
+  - name: Quickwit Logs
+    uid: quickwit-logs
+    type: quickwit-quickwit-datasource
+    access: proxy
+    url: http://quickwit:7280
+    editable: true
+    jsonData:
+      index: app-logs
+      logMessageField: message
+      logLevelField: severity_text
+      dataLinks:
+        - field: trace_id
+          datasourceUid: jaeger
+          url: '$${__value.raw}'
+          urlDisplayLabel: View trace
+          base64TraceId: false

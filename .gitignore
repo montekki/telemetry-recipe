@@ -1,0 +1,5 @@
+/target
+/grafana-storage
+/prometheus-data
+/qwdata
+/weather-data

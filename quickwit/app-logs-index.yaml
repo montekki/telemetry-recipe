@@ -1,0 +1,79 @@
+version: 0.8
+index_id: app-logs
+doc_mapping:
+  mode: strict
+  timestamp_field: timestamp_nanos
+  field_mappings:
+    - name: timestamp_nanos
+      type: datetime
+      input_formats:
+        - unix_timestamp
+      output_format: unix_timestamp_nanos
+      fast: true
+      fast_precision: milliseconds
+      indexed: false
+      stored: true
+    - name: service_name
+      type: text
+      tokenizer: raw
+      record: basic
+      fieldnorms: false
+      fast:
+        normalizer: raw
+      indexed: true
+      stored: true
+    - name: severity_text
+      type: text
+      tokenizer: raw
+      record: basic
+      fieldnorms: false
+      fast:
+        normalizer: raw
+      indexed: true
+      stored: true
+    - name: severity_number
+      type: u64
+      fast: true
+      indexed: true
+      stored: true
+    - name: message
+      type: text
+      tokenizer: default
+      record: basic
+      indexed: true
+      stored: true
+    - name: attributes
+      type: json
+      tokenizer: raw
+      record: basic
+      fast:
+        normalizer: raw
+      indexed: true
+      stored: true
+      expand_dots: true
+    - name: resource_attributes
+      type: json
+      tokenizer: raw
+      record: basic
+      fast:
+        normalizer: raw
+      indexed: true
+      stored: true
+      expand_dots: true
+    - name: trace_id
+      type: bytes
+      input_format: hex
+      output_format: hex
+      indexed: true
+      stored: true
+    - name: span_id
+      type: bytes
+      input_format: hex
+      output_format: hex
+      indexed: true
+      stored: true
+indexing_settings:
+  commit_timeout_secs: 5
+search_settings:
+  default_search_fields:
+    - message
