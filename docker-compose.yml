@@ -13,7 +13,7 @@ services:
       - ./qwdata:/quickwit/qwdata
 
   grafana:
-    image: grafana/grafana:11.6.16
+    image: grafana/grafana:13.0.3
     restart: always
     user: root
     depends_on:
@@ -21,7 +21,7 @@ services:
       - prometheus
       - jaeger-query
     environment:
-      GF_INSTALL_PLUGINS: quickwit-quickwit-datasource
+      GF_PLUGINS_PREINSTALL_SYNC: "quickwit-quickwit-datasource@0.6.1@https://github.com/quickwit-oss/quickwit-datasource/releases/download/v0.6.1/quickwit-quickwit-datasource-0.6.1.zip"
     ports:
       - '3000:3000'
     volumes:

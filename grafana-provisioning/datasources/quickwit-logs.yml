@@ -8,8 +8,8 @@ datasources:
     url: http://quickwit:7280
     editable: true
     jsonData:
-      index: app-logs
-      logMessageField: message
+      index: otel-logs-v0_9
+      logMessageField: body.message
       logLevelField: severity_text
       dataLinks:
         - field: trace_id
