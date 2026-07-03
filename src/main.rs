@@ -63,7 +63,7 @@ async fn main() -> Result<()> {
     fs::create_dir_all(&out_dir).await?;
     tokio::spawn(run_metrics_server());
 
-    info!("starting weather trace smoke test");
+    info!(level = "info", "starting weather trace smoke test");
 
     let mut ticker = time::interval(Duration::from_secs(1));
 
